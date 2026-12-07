@@ -69,7 +69,7 @@
         });
     }
 
-    var skillStorageKey = 'cv2026.skillLevels';
+    var skillStorageKey = 'cv2026.skillLevels.v2';
 
     function readStoredSkillLevels() {
         try {
@@ -147,11 +147,11 @@
     }
 
     function addPdfSectionTitle(doc, title, x, y) {
-        doc.setTextColor(55, 48, 163);
+        doc.setTextColor(22, 121, 110);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(11);
         doc.text(title.toUpperCase(), x, y);
-        doc.setDrawColor(55, 48, 163);
+        doc.setDrawColor(22, 121, 110);
         doc.setLineWidth(0.6);
         doc.line(x, y + 2.5, x + 18, y + 2.5);
         return y + 9;
@@ -166,7 +166,7 @@
     }
 
     function getSkillData() {
-        return Array.prototype.map.call(document.querySelectorAll('.skill-bar[data-level]'), function (skill) {
+        var skills = Array.prototype.map.call(document.querySelectorAll('.skill-bar[data-level]'), function (skill) {
             var name = skill.querySelector('.skill-bar-top span');
 
             return {
@@ -174,6 +174,18 @@
                 level: normalizeLevel(skill.dataset.level)
             };
         });
+
+        /* Tombol unduh tersedia di setiap halaman. Gunakan data standar saat
+           halaman tersebut tidak menampilkan editor keahlian. */
+        return skills.length ? skills : [
+            { name: 'Entri & validasi data', level: 88 },
+            { name: 'Pengarsipan dokumen', level: 86 },
+            { name: 'Microsoft Excel', level: 85 },
+            { name: 'Quality Control', level: 85 },
+            { name: 'Microsoft Word', level: 80 },
+            { name: 'Pelayanan operasional', level: 90 },
+            { name: 'HTML & CSS dasar', level: 68 }
+        ];
     }
 
     function getProfileImageData() {
@@ -220,148 +232,149 @@
     function generateResumePdf(jsPDF) {
         return getProfileImageData().then(function (profileImage) {
             var doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-            var left = 14;
-            var right = 124;
-            var rightWidth = 72;
-            var y = 18;
+            var mainX = 76;
+            var mainWidth = 120;
+            var y;
             var skills = getSkillData();
 
-            doc.setFillColor(55, 48, 163);
-            doc.rect(0, 0, 210, 44, 'F');
-            doc.setTextColor(255, 255, 255);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(22);
-            doc.text('Fikri Abdillah Sanubari', left, 18);
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(10.5);
-            doc.text('Administrasi - Quality Control - Pelayanan Operasional', left, 26);
-            doc.setFontSize(8.8);
-            doc.text('Jakarta Timur | +62 878-8886-8060 | abdillahsanubari@gmail.com | Siap bekerja - Jabodetabek', left, 34);
+            function sectionTitle(title, x, top, width, light) {
+                doc.setTextColor(light ? 191 : 22, light ? 231 : 121, light ? 224 : 110);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.3);
+                doc.text(title.toUpperCase(), x, top);
+                doc.setDrawColor(light ? 100 : 41, light ? 205 : 173, light ? 189 : 155);
+                doc.setLineWidth(.55);
+                doc.line(x, top + 2.7, x + width, top + 2.7);
+                return top + 9;
+            }
+
+            function experience(role, company, period, points) {
+                doc.setTextColor(17, 24, 39);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10.3);
+                doc.text(role, mainX, y);
+                doc.setTextColor(22, 121, 110);
+                doc.setFontSize(8.2);
+                doc.text(period, mainX + mainWidth, y, { align: 'right' });
+                y += 5;
+                doc.setTextColor(89, 100, 120);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8.5);
+                doc.text(company, mainX, y);
+                y += 4.8;
+                points.forEach(function (point) {
+                    doc.setFillColor(41, 173, 155);
+                    doc.circle(mainX + 1.3, y - 1.25, .75, 'F');
+                    doc.setTextColor(45, 55, 72);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8.15);
+                    y = pdfText(doc, point, mainX + 4.2, y, mainWidth - 4.2, 3.85) + .8;
+                });
+                y += 4;
+            }
+
+            /* Header berkerangka: aksen hijau tetap tegas tanpa blok warna berat. */
+            doc.setDrawColor(22, 121, 110);
+            doc.setLineWidth(.8);
+            doc.roundedRect(10, 10, 190, 44, 3, 3, 'S');
+            doc.setFillColor(239, 248, 246);
+            doc.roundedRect(14, 68, 48, 156, 3, 3, 'F');
 
             if (profileImage) {
                 doc.setFillColor(255, 255, 255);
-                doc.roundedRect(166, 6, 28, 34, 2, 2, 'F');
-                doc.addImage(profileImage, 'JPEG', 167, 7, 26, 32);
-                doc.setDrawColor(255, 255, 255);
-                doc.setLineWidth(0.9);
-                doc.roundedRect(166, 6, 28, 34, 2, 2, 'S');
+                doc.setDrawColor(22, 121, 110);
+                doc.setLineWidth(.55);
+                doc.roundedRect(165, 14, 27, 34, 2.5, 2.5, 'FD');
+                doc.addImage(profileImage, 'JPEG', 166.25, 15.25, 24.5, 31.5);
             }
 
-        y = 57;
-        y = addPdfSectionTitle(doc, 'Ringkasan Profesional', left, y);
-        doc.setTextColor(31, 31, 31);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
-        y = pdfText(doc, 'Tenaga administrasi dan quality control dengan pengalaman 7+ tahun di media cetak, manufaktur otomotif, dan pelayanan kesehatan. Terbiasa menjaga akurasi data, mengikuti SOP, dan berkoordinasi lintas unit pada pekerjaan operasional harian.', left, y, 100, 4.6) + 6;
-
-        y = addPdfSectionTitle(doc, 'Pengalaman Kerja', left, y);
-        doc.setTextColor(13, 18, 32);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10);
-        doc.text('Staf Pelayanan Operasional', left, y);
-        doc.setTextColor(55, 48, 163);
-        doc.setFontSize(8.5);
-        doc.text('2021 - 2024', left + 58, y);
-        y += 5;
-        doc.setTextColor(90, 90, 90);
-        doc.setFont('helvetica', 'normal');
-        doc.text('RSUP Persahabatan - Jakarta Timur', left, y);
-        y += 5;
-        y = addPdfBullet(doc, 'Melayani pasien dan pengunjung sesuai SOP, termasuk pengarahan alur layanan dan penanganan keluhan awal.', left, y, 100);
-        y = addPdfBullet(doc, 'Mendukung administrasi pendaftaran, pemeriksaan kelengkapan, dan pengarsipan berkas pasien.', left, y, 100);
-        y = addPdfBullet(doc, 'Berkoordinasi dengan unit terkait agar layanan tetap tertib pada jam sibuk.', left, y, 100) + 3;
-
-        doc.setTextColor(13, 18, 32);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10);
-        doc.text('Quality Control', left, y);
-        doc.setTextColor(55, 48, 163);
-        doc.setFontSize(8.5);
-        doc.text('2018 - 2020', left + 58, y);
-        y += 5;
-        doc.setTextColor(90, 90, 90);
-        doc.setFont('helvetica', 'normal');
-        doc.text('PT Yamaha Motor Indonesia', left, y);
-        y += 5;
-        y = addPdfBullet(doc, 'Melakukan inspeksi hasil produksi mesin berdasarkan standar mutu perusahaan.', left, y, 100);
-        y = addPdfBullet(doc, 'Memisahkan produk NG dan menyusun laporan temuan harian untuk tim produksi.', left, y, 100);
-        y = addPdfBullet(doc, 'Menerapkan 5S dan disiplin K3 di area kerja.', left, y, 100) + 3;
-
-        doc.setTextColor(13, 18, 32);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10);
-        doc.text('Staf Administrasi', left, y);
-        doc.setTextColor(55, 48, 163);
-        doc.setFontSize(8.5);
-        doc.text('2016 - 2017', left + 58, y);
-        y += 5;
-        doc.setTextColor(90, 90, 90);
-        doc.setFont('helvetica', 'normal');
-        doc.text('PT Gramedia Asri Media', left, y);
-        y += 5;
-        y = addPdfBullet(doc, 'Mengelola pencatatan, penomoran, dan pengarsipan dokumen operasional harian.', left, y, 100);
-        y = addPdfBullet(doc, 'Menyusun laporan rutin dengan Microsoft Excel dan Word untuk kebutuhan supervisor.', left, y, 100);
-        y = addPdfBullet(doc, 'Menjaga sinkronisasi data stok dan dokumen pengiriman bersama tim terkait.', left, y, 100) + 6;
-
-        y = addPdfSectionTitle(doc, 'Pendidikan', left, y);
-        doc.setTextColor(13, 18, 32);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9.5);
-        doc.text('S1 - Universitas Esa Unggul', left, y);
-        doc.setTextColor(55, 48, 163);
-        doc.setFontSize(8.3);
-        doc.text('2022 - sekarang', left + 58, y);
-        y += 5;
-        doc.setTextColor(90, 90, 90);
-        doc.setFont('helvetica', 'normal');
-        doc.text('Jakarta - Program studi: (Teknik Informatika)', left, y);
-        y += 8;
-        doc.setTextColor(13, 18, 32);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9.5);
-        doc.text('SMK - Jurusan Multimedia', left, y);
-        doc.setTextColor(55, 48, 163);
-        doc.setFontSize(8.3);
-        doc.text('2013 - 2016', left + 58, y);
-        y += 5;
-        doc.setTextColor(90, 90, 90);
-        doc.setFont('helvetica', 'normal');
-        doc.text('SMK Negeri 34 Jakarta', left, y);
-
-        y = 57;
-        y = addPdfSectionTitle(doc, 'Data Pribadi', right, y);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8.6);
-        doc.setTextColor(31, 31, 31);
-        y = pdfText(doc, 'Domisili: Jakarta Timur, DKI Jakarta', right, y, rightWidth, 4.4);
-        y = pdfText(doc, 'Telepon: +62 878-8886-8060', right, y + 1, rightWidth, 4.4);
-        y = pdfText(doc, 'Email: abdillahsanubari@gmail.com', right, y + 1, rightWidth, 4.4);
-        y = pdfText(doc, 'Status: Siap bekerja - Jabodetabek', right, y + 1, rightWidth, 4.4) + 6;
-
-        y = addPdfSectionTitle(doc, 'Keahlian', right, y);
-        skills.forEach(function (skill) {
-            var barWidth = 46;
-
-            doc.setTextColor(31, 31, 31);
+            doc.setTextColor(17, 24, 39);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(8.4);
-            doc.text(skill.name, right, y);
-            doc.setTextColor(55, 48, 163);
-            doc.text(skill.level + '%', right + 58, y, { align: 'right' });
-            doc.setFillColor(230, 230, 230);
-            doc.roundedRect(right, y + 2.2, barWidth, 2.4, 1.2, 1.2, 'F');
-            doc.setFillColor(55, 48, 163);
-            doc.roundedRect(right, y + 2.2, barWidth * (skill.level / 100), 2.4, 1.2, 1.2, 'F');
-            y += 8.5;
-        });
+            doc.setFontSize(21);
+            doc.text('Fikri Abdillah Sanubari', 20, 25);
+            doc.setTextColor(22, 121, 110);
+            doc.setFontSize(9.2);
+            doc.text('ADMINISTRASI  ·  QUALITY CONTROL  ·  OPERASIONAL', 20, 34);
+            doc.setDrawColor(198, 236, 228);
+            doc.setLineWidth(.45);
+            doc.line(20, 38, 153, 38);
+            doc.setTextColor(89, 100, 120);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.2);
+            doc.text('Jakarta Timur  |  +62 878-8886-8060  |  abdillahsanubari@gmail.com', 20, 45);
 
-        y += 4;
-        y = addPdfSectionTitle(doc, 'Bahasa', right, y);
-        doc.setTextColor(31, 31, 31);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8.6);
-        doc.text('Indonesia - Native', right, y);
-        doc.text('Inggris - Pasif', right, y + 5);
+            y = 82;
+            y = sectionTitle('Kontak', 20, y, 36, false);
+            doc.setTextColor(54, 65, 84);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.7);
+            y = pdfText(doc, 'Jakarta Timur, DKI Jakarta', 20, y, 36, 3.9) + 3;
+            y = pdfText(doc, '+62 878-8886-8060', 20, y, 36, 3.9) + 3;
+            y = pdfText(doc, 'abdillahsanubari@gmail.com', 20, y, 36, 3.9) + 7;
+            y = sectionTitle('Keahlian', 20, y, 36, false);
+            skills.forEach(function (skill) {
+                doc.setTextColor(17, 24, 39);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.35);
+                doc.text(skill.name, 20, y);
+                doc.setTextColor(22, 121, 110);
+                doc.text(skill.level + '%', 56, y, { align: 'right' });
+                doc.setFillColor(213, 231, 227);
+                doc.roundedRect(20, y + 2.3, 36, 2.1, 1, 1, 'F');
+                doc.setFillColor(41, 173, 155);
+                doc.roundedRect(20, y + 2.3, 36 * (skill.level / 100), 2.1, 1, 1, 'F');
+                y += 9;
+            });
+            y += 1;
+            y = sectionTitle('Bahasa', 20, y, 36, false);
+            doc.setTextColor(54, 65, 84);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.7);
+            doc.text('Indonesia  —  Native', 20, y);
+            doc.text('Inggris  —  Pasif', 20, y + 5);
+
+            y = 72;
+            y = sectionTitle('Ringkasan profesional', mainX, y, mainWidth, false);
+            doc.setTextColor(54, 65, 84);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            y = pdfText(doc, 'Tenaga administrasi dan quality control dengan pengalaman lebih dari 7 tahun di media cetak, manufaktur otomotif, dan pelayanan kesehatan. Terbiasa menjaga akurasi data, mengikuti SOP, dan berkoordinasi lintas unit dalam pekerjaan operasional harian.', mainX, y, mainWidth, 4.55) + 8;
+            y = sectionTitle('Pengalaman kerja', mainX, y, mainWidth, false);
+            experience('Staf Pelayanan Operasional', 'RSUP Persahabatan · Jakarta Timur', '2021 — 2026', [
+                'Melayani pasien dan pengunjung sesuai SOP, termasuk pengarahan alur layanan dan penanganan keluhan awal.',
+                'Mendukung administrasi pendaftaran, pemeriksaan kelengkapan, dan pengarsipan berkas pasien.',
+                'Berkoordinasi dengan unit terkait agar layanan tetap tertib pada jam sibuk.'
+            ]);
+            experience('Quality Control', 'PT Yamaha Motor Indonesia', '2018 — 2020', [
+                'Melakukan inspeksi hasil produksi mesin berdasarkan standar mutu perusahaan.',
+                'Memisahkan produk NG dan menyusun laporan temuan harian untuk tim produksi.',
+                'Menerapkan 5S dan disiplin K3 di area kerja.'
+            ]);
+            experience('Staf Administrasi', 'PT Gramedia Asri Media', '2016 — 2017', [
+                'Mengelola pencatatan, penomoran, dan pengarsipan dokumen operasional harian.',
+                'Menyusun laporan rutin dengan Microsoft Excel dan Word untuk kebutuhan supervisor.',
+                'Menjaga sinkronisasi data stok dan dokumen pengiriman bersama tim terkait.'
+            ]);
+            y = sectionTitle('Pendidikan', mainX, y, mainWidth, false);
+            doc.setTextColor(17, 24, 39);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.text('S1 Teknik Informatika · Universitas Esa Unggul', mainX, y);
+            doc.setTextColor(22, 121, 110);
+            doc.setFontSize(8.2);
+            doc.text('2022 — sekarang', mainX + mainWidth, y, { align: 'right' });
+            doc.setTextColor(89, 100, 120);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.3);
+            doc.text('Jakarta', mainX, y + 5);
+            y += 15;
+            doc.setTextColor(17, 24, 39);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.text('SMK Jurusan Multimedia · SMK Negeri 34 Jakarta', mainX, y);
+            doc.setTextColor(22, 121, 110);
+            doc.setFontSize(8.2);
+            doc.text('2013 — 2016', mainX + mainWidth, y, { align: 'right' });
 
             doc.save('cv-fikri-abdillah-sanubari.pdf');
         });
@@ -369,7 +382,7 @@
 
     document.querySelectorAll('[data-generate-pdf]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            var originalText = btn.textContent;
+            var originalMarkup = btn.innerHTML;
 
             syncSkillLevels();
             btn.disabled = true;
@@ -381,7 +394,7 @@
                 alert('PDF belum bisa dibuat otomatis. Periksa koneksi internet, lalu coba lagi.');
             }).finally(function () {
                 btn.disabled = false;
-                btn.textContent = originalText;
+                btn.innerHTML = originalMarkup;
             });
         });
     });
