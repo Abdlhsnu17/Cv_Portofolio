@@ -121,6 +121,67 @@
     syncSkillLevels();
     window.addEventListener('beforeprint', syncSkillLevels);
 
+    var languageStorageKey = 'cv2026.languageLevels.v1';
+
+    function readStoredLanguages() {
+        try {
+            return JSON.parse(localStorage.getItem(languageStorageKey)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveStoredLanguages(languages) {
+        try {
+            localStorage.setItem(languageStorageKey, JSON.stringify(languages));
+        } catch (e) {
+            /* Abaikan bila penyimpanan browser tidak tersedia. */
+        }
+    }
+
+    function syncLanguages() {
+        var storedLanguages = readStoredLanguages();
+
+        document.querySelectorAll('.lang-item[data-language-id]').forEach(function (language) {
+            var id = language.dataset.languageId;
+            var stored = storedLanguages[id];
+            var label = stored ? stored.label : language.dataset.languageLabel;
+            var level = normalizeLevel(stored ? stored.level : language.dataset.languageLevel);
+            var labelElement = language.querySelector('.lang-level');
+            var meter = language.querySelector('.meter span');
+            var control = document.querySelector('[data-language-target="' + id + '"]');
+
+            language.dataset.languageLabel = label;
+            language.dataset.languageLevel = String(level);
+            if (labelElement) {
+                labelElement.textContent = label;
+            }
+            if (meter) {
+                meter.style.width = level + '%';
+            }
+            if (control) {
+                control.value = label;
+            }
+        });
+    }
+
+    function getLanguageData() {
+        var languages = Array.prototype.map.call(document.querySelectorAll('.lang-item[data-language-id]'), function (language) {
+            return {
+                name: (language.querySelector('.lang-name') || {}).textContent || '',
+                label: language.dataset.languageLabel || '',
+                level: normalizeLevel(language.dataset.languageLevel)
+            };
+        });
+
+        return languages.length ? languages : [
+            { name: 'Indonesia', label: 'Native', level: 100 },
+            { name: 'Inggris', label: 'Pasif', level: 45 }
+        ];
+    }
+
+    syncLanguages();
+
     function loadJsPdf() {
         if (window.jspdf && window.jspdf.jsPDF) {
             return Promise.resolve(window.jspdf.jsPDF);
@@ -236,6 +297,7 @@
             var mainWidth = 120;
             var y;
             var skills = getSkillData();
+            var languages = getLanguageData();
 
             function sectionTitle(title, x, top, width, light) {
                 doc.setTextColor(light ? 191 : 22, light ? 231 : 121, light ? 224 : 110);
@@ -330,17 +392,18 @@
             doc.setTextColor(54, 65, 84);
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(7.7);
-            doc.text('Indonesia  —  Native', 20, y);
-            doc.text('Inggris  —  Pasif', 20, y + 5);
+            languages.forEach(function (language, index) {
+                doc.text(language.name + '  —  ' + language.label, 20, y + (index * 5));
+            });
 
             y = 72;
             y = sectionTitle('Ringkasan profesional', mainX, y, mainWidth, false);
             doc.setTextColor(54, 65, 84);
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(9);
-            y = pdfText(doc, 'Tenaga administrasi dan quality control dengan pengalaman lebih dari 7 tahun di media cetak, manufaktur otomotif, dan pelayanan kesehatan. Terbiasa menjaga akurasi data, mengikuti SOP, dan berkoordinasi lintas unit dalam pekerjaan operasional harian.', mainX, y, mainWidth, 4.55) + 8;
+            y = pdfText(doc, 'Tenaga administrasi dan quality control dengan pengalaman lebih dari 7 tahun di media cetak, manufaktur otomotif, dan pelayanan kesehatan. Terbiasa menjaga akurasi data, mengikuti SOP, dan berkoordinasi lintas unit dalam pekerjaan operasional harian.', mainX, y, mainWidth, 4.55) + 3;
             y = sectionTitle('Pengalaman kerja', mainX, y, mainWidth, false);
-            experience('Staf Pelayanan Operasional', 'RSUP Persahabatan · Jakarta Timur', '2021 — 2026', [
+            experience('Operator Pelayanan Operasional', 'RSUP Persahabatan · Jakarta Timur', '2021 — 2026', [
                 'Melayani pasien dan pengunjung sesuai SOP, termasuk pengarahan alur layanan dan penanganan keluhan awal.',
                 'Mendukung administrasi pendaftaran, pemeriksaan kelengkapan, dan pengarsipan berkas pasien.',
                 'Berkoordinasi dengan unit terkait agar layanan tetap tertib pada jam sibuk.'
@@ -367,7 +430,7 @@
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(8.3);
             doc.text('Jakarta', mainX, y + 5);
-            y += 15;
+            y += 10;
             doc.setTextColor(17, 24, 39);
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(9.5);
@@ -414,6 +477,20 @@
             }
 
             syncSkillLevels();
+        });
+    });
+
+    document.querySelectorAll('[data-language-target]').forEach(function (control) {
+        control.addEventListener('change', function () {
+            var languages = readStoredLanguages();
+            var selectedOption = control.options[control.selectedIndex];
+
+            languages[control.dataset.languageTarget] = {
+                label: selectedOption.value,
+                level: normalizeLevel(selectedOption.dataset.level)
+            };
+            saveStoredLanguages(languages);
+            syncLanguages();
         });
     });
 

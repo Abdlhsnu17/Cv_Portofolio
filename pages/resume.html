@@ -25,7 +25,7 @@
         <div class="wrap header-inner">
             <a href="../index.html" class="brand" aria-label="Beranda — Fikri Abdillah Sanubari">
                 <span class="brand-mark" aria-hidden="true">FA</span>
-                <span class="brand-text">Fikri Abdillah<small>Administrasi &middot; QC</small></span>
+                <span class="brand-text">Fikri Abdillah</span>
             </a>
             <nav class="site-nav" id="site-nav" aria-label="Navigasi utama">
                 <a href="../index.html">Profil</a>
@@ -274,15 +274,33 @@
 
             <div class="side-card">
                 <h2 class="side-card-title"><i class="fas fa-language" aria-hidden="true"></i>Bahasa</h2>
-                <div class="lang-item">
+                <div class="language-editor no-print" aria-label="Atur tingkat bahasa">
+                    <label>Indonesia
+                        <select data-language-target="indonesia">
+                            <option value="Native" data-level="100">Native</option>
+                            <option value="Profesional" data-level="85">Profesional</option>
+                            <option value="Menengah" data-level="65">Menengah</option>
+                            <option value="Dasar" data-level="40">Dasar</option>
+                        </select>
+                    </label>
+                    <label>Inggris
+                        <select data-language-target="english">
+                            <option value="Profesional" data-level="85">Profesional</option>
+                            <option value="Menengah" data-level="65">Menengah</option>
+                            <option value="Dasar" data-level="50">Dasar</option>
+                            <option value="Pasif" data-level="45" selected>Pasif</option>
+                        </select>
+                    </label>
+                    <p>Pilih tingkat kemampuan; tampilan dan PDF akan diperbarui saat CV diunduh kembali.</p>
+                </div>
+                <div class="lang-item" data-language-id="indonesia" data-language-label="Native" data-language-level="100">
                     <div class="lang-top"><span class="lang-name">Indonesia</span><span class="lang-level">Native</span>
                     </div>
-                    <div class="meter"><span style="width:100%"></span></div>
+                    <div class="meter"><span></span></div>
                 </div>
-                <div class="lang-item">
-                    <div class="lang-top"><span class="lang-name">Inggris</span><span class="lang-level">Pasif
-                            (membaca &amp; korespondensi dasar)</span></div>
-                    <div class="meter"><span style="width:45%"></span></div>
+                <div class="lang-item" data-language-id="english" data-language-label="Pasif" data-language-level="45">
+                    <div class="lang-top"><span class="lang-name">Inggris</span><span class="lang-level">Pasif</span></div>
+                    <div class="meter"><span></span></div>
                 </div>
             </div>
         </aside>
