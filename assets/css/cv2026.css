@@ -1493,25 +1493,25 @@ strong {
    -------------------------------------------------------------------------- */
 .portfolio-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
 }
 
 .portfolio-item {
     position: relative;
     margin: 0;
     overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface-2);
-    box-shadow: var(--shadow-sm);
-    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    border: 1px solid rgba(79, 70, 229, .12);
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, .08);
+    transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
 }
 
 .portfolio-item:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent-line);
-    box-shadow: var(--shadow-lg);
+    transform: translateY(-7px);
+    border-color: rgba(79, 70, 229, .35);
+    box-shadow: 0 22px 42px rgba(30, 41, 59, .16);
 }
 
 .portfolio-item > a {
@@ -1524,7 +1524,7 @@ strong {
 
 .portfolio-item img {
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
     transition: transform .4s ease;
 }
@@ -1535,7 +1535,7 @@ strong {
     flex-direction: column;
     justify-content: center;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     padding: 24px;
     overflow: hidden;
     color: #fff;
@@ -1587,20 +1587,22 @@ strong {
     flex: 1;
     flex-direction: column;
     align-items: flex-start;
-    padding: 17px 18px 18px;
+    position: relative;
+    min-height: 142px;
+    padding: 20px 22px 21px;
     color: var(--ink);
     background: var(--surface);
 }
 
 .portfolio-caption h3 {
-    margin: 0 0 5px;
+    margin: 0 0 6px;
     color: var(--ink);
-    font-size: 16px;
+    font-size: 20px;
     font-weight: 800;
 }
 
 .portfolio-caption p {
-    margin: 0 0 16px;
+    margin: 0 0 17px;
     color: var(--muted);
     font-size: 12px;
     font-weight: 600;
@@ -1610,7 +1612,10 @@ strong {
 
 .portfolio-link {
     margin-top: auto;
+    padding: 7px 10px;
+    border-radius: 999px;
     color: var(--accent-ink);
+    background: var(--accent-soft);
     font-size: 12px;
     font-weight: 800;
 }
@@ -1619,11 +1624,7 @@ strong {
 
 .portfolio-item:focus-within { outline: 3px solid var(--accent-line); outline-offset: 3px; }
 
-@media (max-width: 1040px) {
-    .portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 560px) {
+@media (max-width: 700px) {
     .portfolio-grid { grid-template-columns: 1fr; }
 }
 
